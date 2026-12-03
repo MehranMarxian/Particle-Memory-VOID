@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { elapsedLabel, pickMime } from "@/instrument/recorder";
+import { elapsedLabel, extensionFor, pickMime } from "@/instrument/recorder";
 import { handleKey, SHORTCUT_ROWS, type ShortcutContext } from "@/ui/shortcuts";
 
 describe("recording (0.12 slice 5)", () => {
-  it("picks the best WebM the browser records, or none", () => {
-    expect(pickMime(() => true)).toBe("video/webm;codecs=vp9,opus");
+  it("prefers MP4 (H.264 and AAC), falls back to WebM, or none", () => {
+    expect(pickMime(() => true)).toBe("video/mp4;codecs=avc1.640028,mp4a.40.2");
+    expect(pickMime((t) => t === "video/mp4")).toBe("video/mp4");
+    // Firefox: no MP4 recording.
+    expect(pickMime((t) => t.startsWith("video/webm"))).toBe("video/webm;codecs=vp9,opus");
     expect(pickMime((t) => t === "video/webm")).toBe("video/webm");
+    // Opus or VP9 inside MP4 is never asked for: a phone plays them badly.
+    expect(pickMime((t) => t === "video/mp4;codecs=avc1,opus" || t === "video/mp4;codecs=vp9,opus")).toBeNull();
     expect(pickMime(() => false)).toBeNull();
+  });
+
+  it("saves a film under the extension of what it recorded", () => {
+    expect(extensionFor("video/mp4;codecs=avc1,mp4a.40.2")).toBe("mp4");
+    expect(extensionFor("video/webm;codecs=vp9,opus")).toBe("webm");
   });
 
   it("shows the elapsed time as m:ss", () => {

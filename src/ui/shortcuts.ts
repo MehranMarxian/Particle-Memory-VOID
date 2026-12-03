@@ -102,7 +102,7 @@ export const SHORTCUT_ROWS: readonly ShortcutRow[] = [
     keys: [],
     shiftKeys: ["R"],
     label: "Record",
-    hint: "Film the piece and its soundscape to a WebM file; again to stop.",
+    hint: "Film the piece and its soundscape (MP4 where the browser can, else WebM); again to stop. Same as FILM.",
   },
   {
     group: "MEMORY",
