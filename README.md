@@ -15,7 +15,7 @@ _Developed by Mehran Ahmadi © 2026_
 1. **Open it.** On a phone you meet a face. On a computer, tap PORTRAIT on the YOUR MEMORY card.
 2. **Touch it.** Hold a finger still on the piece, or move your mouse, and the swarm leans toward you.
 3. **Let it go, then bring it back.** Tap LET GO, then REMEMBER. On a computer they are RELEASE and RECONSTRUCT.
-4. **Keep the moment.** CAPTURE saves the image, or offers it to your phone's share sheet.
+4. **Keep the moment.** CAPTURE saves the image, or offers it to your phone's share sheet. FILM films it: tap to start, tap to stop.
 5. **Bring your own.** SOURCE takes a photo, a 3D model or a point cloud.
 
 <img width="620" alt="The VOID studio on a computer, with tools, properties and looks around a face made of particles" src="docs/media/void-desktop.jpg" /> <img width="200" alt="VOID on a phone: a face made of particles, with REMEMBER and LET GO above the bottom bar" src="docs/media/void-phone.jpg" />
@@ -281,7 +281,7 @@ has an icon with its name underneath.
 
 | Where | What |
 | --- | --- |
-| **Top bar** | The main gestures: SOURCE, RECONSTRUCT, RELEASE, PAUSE, CAPTURE. Then SCREENSAVER, EXHIBIT and FULLSCREEN, the window toggles (TOOLS / PANEL / LOOKS), HELP and HIDE. |
+| **Top bar** | The main gestures: SOURCE, RECONSTRUCT, RELEASE, PAUSE, CAPTURE, FILM. Then SCREENSAVER, EXHIBIT and FULLSCREEN, the window toggles (TOOLS / PANEL / LOOKS), HELP and HIDE. |
 | **Tool rail** (left) | SIZE, GLOW, COLOR, SHAPE, TRAILS, FOCUS, HAND, DOTS, KINDS, SOUND, YOU (Presence and Wind). Each tool opens a small flyout beside the rail. Colours show up as swatches, ramps as gradients, shapes as their own glyphs. A dot on a tool means it's on. |
 | **Properties** (right) | Every parameter, in sections that fold independently: MOTION, MEMORY, LIFE, FIELD, SCENT & HEAT, ECOLOGY, VISUAL, SOUND, EVOLVE, and the LAB (backend, ghost, modulators, stats, RESET LAYOUT). |
 | **Looks dock** (bottom) | Every look as a face (Moon Dust first), plus RANDOM / UNDO / RESET. |
@@ -289,11 +289,35 @@ has an icon with its name underneath.
 You can close any panel with its ×, bring it back from the top bar, and the
 browser remembers your layout. `P` (or HIDE) hides everything except the
 piece. On a phone the piece comes first: a slim top bar keeps SOURCE, PAUSE,
-CAPTURE and HIDE, **REMEMBER** and **LET GO** sit above the bottom bar, and
+CAPTURE, FILM and HIDE, **REMEMBER** and **LET GO** sit above the bottom bar, and
 the bar (LOOKS, TOOLS, PANEL, MORE) raises one sheet at a time. Touch the
 piece and the sheet goes away. A first visit on a phone opens on a portrait in
 the Portrait look, with one line of help instead of the guide (HELP is under
 MORE). CAPTURE on a phone offers the moment to the share sheet.
+
+### Filming
+
+**FILM** (beside CAPTURE, or `Shift R`) films the piece and its soundscape:
+tap to start, tap to stop. Hold FILM, or right-click it, for two choices
+that it remembers:
+
+- **AS SEEN or 9:16.** 9:16 is the vertical frame phones share. It is cut
+  from the screen's own picture, and it follows the light, so a face held off
+  the middle stays in the frame.
+- **UNTIL TAP or ONE CYCLE.** ONE CYCLE films the memory letting go and coming
+  back: a breath of what is there, DRIFT and VOID, REMEMBER, the face held
+  whole. Then the film stops itself and your own settings come back, whether
+  the memory cycle was running or you held the memory by hand.
+
+The film is MP4 (H.264) where the browser records it (Chrome and Edge do;
+Safari should, though this is not yet tried on an iPhone), and WebM elsewhere
+(Firefox). It is at most 1920 pixels on
+its long side. A small credit sits in its bottom-right corner, in the film
+only: _VOID / PARTICLE MEMORY by Mehran Ahmadi_ and the piece's address.
+A computer saves the file. A phone shows **SAVE FILM** when the film ends,
+which opens the share sheet. The film is made in your browser and goes
+nowhere else. [A three-second sample](docs/media/void-film-sample-9x16.mp4)
+(9:16, no sound).
 
 Twenty-two authored looks ship with the piece: Moon Dust, **Genesis** (the ring
 of fire, a look since 0.13; `N` still lights it anywhere), **Walker** (a body

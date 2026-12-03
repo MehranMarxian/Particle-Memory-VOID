@@ -1,19 +1,37 @@
 /**
- * Recording (0.12 slice 5), a lazy chunk: the canvas as the visitor sees
- * it - the whole light chain - plus the soundscape, to a WebM file made in
- * the browser (MediaRecorder). While it runs, a REC mark with the elapsed
- * time sits at the top of the screen; it is never in the recording, which
- * takes the canvas alone.
+ * Recording (0.12 slice 5; the FILM button since 0.16), a lazy chunk: a
+ * canvas - the film's own, composited from the piece - plus the soundscape,
+ * to a file made in the browser (MediaRecorder). While it runs, a REC mark
+ * with the elapsed time sits at the top of the screen; it is never in the
+ * recording, which takes the canvas alone.
  */
 export interface Recording {
   stop(): void;
 }
 
-const MIME_CHOICES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+/**
+ * MP4 (H.264 and AAC) first: it is what an iPhone records, and what a
+ * phone's photo library takes. WebM where MP4 is not offered (Firefox).
+ * Opus or VP9 inside MP4 pass isTypeSupported in Chromium but are poor
+ * guests on a phone, so they are not asked for.
+ */
+const MIME_CHOICES = [
+  "video/mp4;codecs=avc1.640028,mp4a.40.2",
+  "video/mp4;codecs=avc1,mp4a.40.2",
+  "video/mp4",
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm",
+];
 
-/** The first WebM type this browser can record, or null. */
+/** The first type this browser can record, MP4 before WebM, or null. */
 export function pickMime(isSupported: (t: string) => boolean = (t) => MediaRecorder.isTypeSupported(t)): string | null {
   return MIME_CHOICES.find((t) => isSupported(t)) ?? null;
+}
+
+/** The file extension a recorded type is saved under. */
+export function extensionFor(mime: string): "mp4" | "webm" {
+  return mime.startsWith("video/mp4") ? "mp4" : "webm";
 }
 
 /** "m:ss" for the REC mark. */
@@ -30,16 +48,17 @@ export function elapsedLabel(ms: number): string {
 export function startRecording(
   canvas: HTMLCanvasElement,
   audio: MediaStream | null,
-  onDone: (blob: Blob) => void
+  onDone: (blob: Blob, mime: string) => void,
+  mark = "● REC"
 ): Recording | string {
   if (typeof MediaRecorder === "undefined" || typeof canvas.captureStream !== "function") return "THIS BROWSER CANNOT RECORD";
   const mime = pickMime();
-  if (!mime) return "THIS BROWSER CANNOT RECORD WEBM";
+  if (!mime) return "THIS BROWSER CANNOT RECORD VIDEO";
   const stream = canvas.captureStream(60);
   for (const track of audio?.getAudioTracks() ?? []) stream.addTrack(track);
   let recorder: MediaRecorder;
   try {
-    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16_000_000 });
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
   } catch {
     return "THIS BROWSER CANNOT RECORD";
   }
@@ -49,10 +68,10 @@ export function startRecording(
   };
 
   // The REC mark: outside the canvas, so never in the film.
-  const mark = document.createElement("div");
-  mark.setAttribute("role", "status");
-  mark.setAttribute("aria-live", "off");
-  Object.assign(mark.style, {
+  const markEl = document.createElement("div");
+  markEl.setAttribute("role", "status");
+  markEl.setAttribute("aria-live", "off");
+  Object.assign(markEl.style, {
     position: "fixed",
     top: "10px",
     left: "50%",
@@ -67,16 +86,16 @@ export function startRecording(
     pointerEvents: "none",
   });
   const start = performance.now();
-  const paint = () => (mark.textContent = `● REC ${elapsedLabel(performance.now() - start)}`);
+  const paint = () => (markEl.textContent = `${mark} ${elapsedLabel(performance.now() - start)}`);
   paint();
-  document.body.appendChild(mark);
+  document.body.appendChild(markEl);
   const timer = window.setInterval(paint, 500);
 
   recorder.onstop = () => {
     window.clearInterval(timer);
-    mark.remove();
+    markEl.remove();
     for (const t of stream.getVideoTracks()) t.stop();
-    onDone(new Blob(chunks, { type: mime.split(";")[0] }));
+    onDone(new Blob(chunks, { type: mime.split(";")[0] }), mime);
   };
   recorder.start(1000);
   return {

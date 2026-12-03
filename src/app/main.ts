@@ -2232,6 +2232,10 @@ if (!demoMode) {
       onCapture() {
         captureMoment();
       },
+      onFilm: toggleRecording,
+      onFilmOptions(anchor) {
+        void import("@/instrument/film").then((f) => f.options(filmHost(), anchor));
+      },
       onMacro(name: MacroName) {
         // Macros land in the live params; the section sliders show them
         // after refresh. An engine macro takes the wheel from the authored
@@ -3025,32 +3029,25 @@ function presentedCanvas(): HTMLCanvasElement {
   return particleRenderer instanceof ParticleRenderer || !particleRenderer ? renderer3d.domElement : particleRenderer.canvas;
 }
 
-// --- Recording (0.12 slice 5): Shift R films the piece and its soundscape. ---------------
-let recording: import("@/instrument/recorder").Recording | null = null;
-let recordingStarting = false;
+// --- FILM (0.16; Shift R since 0.12): the piece as a film, a lazy chunk. ---------------
+// Only this hook is eager: the film draws in the same task as the render.
+let filmFrame: (() => void) | null = null;
+const filmHost = (): import("@/instrument/film").FilmHost => ({
+  canvas: presentedCanvas,
+  audio: () => ambience.stream(),
+  name: () => currentSourceName,
+  coarse: coarsePointer,
+  hint: flashHint,
+  setFrameHook: (fn) => (filmFrame = fn),
+  memory,
+  params,
+  panelState: (s) => panelApi?.setState(s),
+  restoreMemory: () => engine.restoreMemory(),
+  paused: () => simPaused,
+  togglePause,
+});
 function toggleRecording(): void {
-  if (recording) {
-    recording.stop();
-    recording = null;
-    return;
-  }
-  if (recordingStarting) return;
-  recordingStarting = true;
-  void import("@/instrument/recorder").then((rec) => {
-    recordingStarting = false;
-    const name = (currentSourceName || "void").replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-").slice(0, 40);
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const r = rec.startRecording(presentedCanvas(), ambience.stream(), (blob) => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `void-${name}-${stamp}.webm`;
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      flashHint("RECORDING SAVED", 3);
-    });
-    if (typeof r === "string") flashHint(r, 4);
-    else recording = r;
-  });
+  void import("@/instrument/film").then((f) => f.toggle(filmHost()));
 }
 
 function saveFrame(): void {
@@ -3328,6 +3325,7 @@ function frameInner(now: number): void {
     capturePending = false;
     saveFrame();
   }
+  filmFrame?.();
   stepHiRes();
 
   frames++;
