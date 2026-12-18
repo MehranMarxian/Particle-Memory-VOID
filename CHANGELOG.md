@@ -2,6 +2,34 @@
 
 Same shape as the piece itself: memory first, then life.
 
+## [Unreleased]
+
+### Added
+- **FILM**, beside CAPTURE on a computer and in the phone's top bar: tap to
+  start, tap to stop. `Shift R` does the same. Hold FILM, or right-click it, to
+  choose the frame and the length; the choice is remembered.
+- **9:16.** A vertical film, cut from the screen's own picture rather than
+  rendered at another size: the camera keeps one vertical field of view, so a
+  9:16 render frames exactly what the cut does, and nothing about the live view
+  or its particle sizes changes. The cut follows the light, so a face held off
+  the middle, or carried by the camera's drift, stays in the frame.
+- **ONE CYCLE.** A film that plays the memory itself: a breath of what is there,
+  DRIFT and VOID, REMEMBER, the face held whole. Each state lasts as long as the
+  piece authored it, in simulation time. Then the film stops and gives back
+  the visitor's settings, whether the memory cycle was running or the memory
+  was held by hand. A look chosen mid-film ends the film and keeps the look.
+- **A credit in the film only.** _VOID / PARTICLE MEMORY by Mehran Ahmadi_ and
+  the piece's address, small and quiet in the bottom-right corner. The film is
+  composited on its own canvas in the same task as the render, so the live
+  canvas never carries it. Works on WebGL2 and on `?backend=webgpu`.
+- **Phones save through the share sheet.** When a film ends, SAVE FILM opens
+  it; a film that stopped itself has no tap of its own to share from.
+
+### Changed
+- **Films are MP4 (H.264, with AAC sound) where the browser records it**, which
+  an iPhone's photo library takes; WebM remains for Firefox. A film is at most
+  1920 pixels on its long side.
+
 ## [0.15.3] - 2026-11-06
 
 ### Added

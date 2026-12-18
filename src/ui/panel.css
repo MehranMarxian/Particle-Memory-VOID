@@ -57,6 +57,12 @@
   color: var(--ink-dim);
   transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
+/* FILM is held for its choices: no text selection or callout on a long press. */
+#void-studio .ibtn[data-action="film"] {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 #void-studio .ibtn .lbl {
   font-size: 8.5px;
   letter-spacing: 0.14em;

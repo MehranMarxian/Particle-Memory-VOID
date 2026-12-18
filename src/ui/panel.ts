@@ -80,6 +80,9 @@ export interface PanelCallbacks {
   onScreensaver(): void;
   onTogglePause(): void;
   onCapture(): void;
+  /** FILM (0.16): start or stop a film; and its choices, beside `anchor`. */
+  onFilm?(): void;
+  onFilmOptions?(anchor: HTMLElement): void;
   onBackendToggle(): void;
   onSpeciesChange(n: number): void;
   onUserInteraction(): void;
@@ -859,6 +862,39 @@ export function createPanel(opts: {
   // steps stop, the camera and trails keep breathing.
   const pauseBtn = iconBtn(actions, "pause", "pause", "PAUSE", () => callbacks.onTogglePause(), "Hold the moment (.)");
   iconBtn(actions, "capture", "capture", "CAPTURE", () => callbacks.onCapture(), "Save this moment as an image (M)");
+  // FILM: a tap starts and stops; a hold (or right-click) opens 9:16 and ONE CYCLE.
+  // `filmHeld` swallows only the click that ends the same hold, never a later
+  // one (a keyboard press on FILM has no pointer before it).
+  let filmHeld = false;
+  let filmTimer = 0;
+  const filmBtn = iconBtn(actions, "film", "film", "FILM", () => {
+    if (filmHeld) filmHeld = false;
+    else callbacks.onFilm?.();
+  }, "Film the piece (Shift R). Hold, or right-click, for 9:16 and one full cycle");
+  const filmOptions = () => callbacks.onFilmOptions?.(filmBtn);
+  filmBtn.addEventListener("pointerdown", (e) => {
+    filmHeld = false;
+    if (e.button !== 0) return;
+    filmTimer = window.setTimeout(() => {
+      filmHeld = true;
+      filmOptions();
+    }, 500);
+  });
+  const filmLift = () => {
+    window.clearTimeout(filmTimer);
+    if (filmHeld) {
+      window.setTimeout(() => {
+        filmHeld = false;
+      }, 300);
+    }
+  };
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) filmBtn.addEventListener(ev, filmLift);
+  filmBtn.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    window.clearTimeout(filmTimer);
+    // A hold already opened the choices; a right-click opens them here.
+    if (!filmHeld) filmOptions();
+  });
 
   const room = document.createElement("div");
   room.className = "actions room";

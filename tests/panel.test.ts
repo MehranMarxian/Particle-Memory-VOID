@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createPanel, LAYOUT_KEY, type PanelCallbacks } from "@/ui/panel";
 import { defaultEngineParams } from "@/types";
 import { defaultVisualSettings } from "@/rendering/VisualSettings";
@@ -51,6 +51,8 @@ function makeCallbacks(): PanelCallbacks & { calls: string[] } {
     onWindToggle: noop("wind"),
     onCutoutToggle: noop("cutout"),
     onExhibition: noop("exhibition"),
+    onFilm: noop("film"),
+    onFilmOptions: noop("filmOptions"),
   };
 }
 
@@ -241,6 +243,39 @@ describe("the studio layout", () => {
     expect(remember.getAttribute("aria-pressed")).toBe("false");
     expect(letGo.getAttribute("aria-pressed")).toBe("false");
     expect(document.querySelector('#void-more [data-action="m-release"]')).toBeNull();
+  });
+
+  it("FILM sits beside CAPTURE: a tap films, a hold or a right-click opens its choices", () => {
+    const film = q<HTMLButtonElement>('#void-topbar [data-action="film"]');
+    expect(film.previousElementSibling?.getAttribute("data-action")).toBe("capture");
+    expect(film.querySelector("svg")).toBeTruthy();
+    const press = (type: string, button = 0) => film.dispatchEvent(new PointerEvent(type, { bubbles: true, button }));
+    // A tap.
+    press("pointerdown");
+    press("pointerup");
+    film.click();
+    expect(p.callbacks.calls.filter((c) => c.startsWith("film"))).toEqual(["film"]);
+    // A hold: the choices open, and the click that ends the hold films nothing.
+    vi.useFakeTimers();
+    try {
+      p.callbacks.calls.length = 0;
+      press("pointerdown");
+      vi.advanceTimersByTime(600);
+      press("pointerup");
+      film.click();
+      expect(p.callbacks.calls).toEqual(["filmOptions"]);
+      // A right-click opens them too; the next press - even a key, with no pointer - films.
+      vi.advanceTimersByTime(400);
+      p.callbacks.calls.length = 0;
+      press("pointerdown", 2);
+      film.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+      press("pointerup", 2);
+      vi.advanceTimersByTime(600);
+      film.click();
+      expect(p.callbacks.calls).toEqual(["filmOptions", "film"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("pause flips to play", () => {

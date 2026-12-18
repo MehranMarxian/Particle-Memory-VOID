@@ -24,6 +24,7 @@ export const ICONS = {
   pause: { d: "M8 5v14M16 5v14", width: 2.2 },
   play: { d: "M7 4.5l12 7.5-12 7.5z", fill: true },
   capture: { d: "M3 8h4l2-3h6l2 3h4v11H3z" + c(12, 13, 3.4) },
+  film: { d: "M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5z" },
   screensaver: { d: "M3 4h18v12H3zM8 20h8M12 16v4M14.5 7.5a3 3 0 1 0 1.8 4.3 2.4 2.4 0 0 1-1.8-4.3z" },
   fullscreen: { d: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" },
   help: { d: c(12, 12, 9.5) + "M9.4 9.2a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2.9-1.2 1.7v.8M12 17.2v.3", width: 1.8 },

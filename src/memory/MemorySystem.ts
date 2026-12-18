@@ -286,10 +286,11 @@ export class MemorySystem {
     return min + (max - min) * this.rng();
   }
 
-  setState(name: MemoryStateName, immediate = false): void {
+  /** `again`: a state already current starts over, from where the values are (a film's cycle). */
+  setState(name: MemoryStateName, immediate = false, again = false): void {
     if (!this.configs[name]) throw new Error(`unknown memory state: ${name}`);
     this.active = true; // forcing a state re-engages the authored cycle
-    if (name === this.currentName) return;
+    if (name === this.currentName && !again) return;
     const previous = this.currentName;
     // Capture current interpolated values as the transition origin so a
     // manual switch mid-transition never snaps.
